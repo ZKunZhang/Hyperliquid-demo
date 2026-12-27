@@ -48,6 +48,8 @@ function persist(book) {
 
 const files = new Map([
   ['/account', ['text/html', readFileSync('public/account.html')]],
+  ['/ethers.js', ['text/javascript', readFileSync('node_modules/ethers/dist/ethers.min.js')]],
+  ['/wallet.js', ['text/javascript', readFileSync('public/wallet.js')]],
   ['/account.js', ['text/javascript', readFileSync('public/account.js')]],
   ['/style.css', ['text/css', readFileSync('public/style.css')]],
   ['/', ['text/html', readFileSync('public/index.html')]],

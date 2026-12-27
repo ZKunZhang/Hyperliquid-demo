@@ -8,6 +8,18 @@
 <header><b>◈ HYPERLIQUID</b><a href="/">← 返回实时盘口</a><small>主网 · 只读查询</small></header>
 <h1>钱包持仓与盈亏</h1>
 <p>查询默认永续合约市场的当前快照。无需连接钱包，请勿输入私钥或助记词。</p>
+<section style="margin-top:18px">
+<div class="line"><h2>连接浏览器钱包</h2><button id="disconnect" hidden>断开本页连接</button></div>
+<div class="wallet" id="providers"></div>
+<p id="connection" role="status">未检测到扩展。请在安装了 OKX Wallet 或 MetaMask 的浏览器中打开此页，或直接在下方查询。</p>
+<div id="proof" hidden>
+<p>签名练习仅用于本地验签，不会登录、交易或授权。请核对钱包弹窗中的文字。</p>
+<pre id="message"></pre>
+<div class="line"><button id="sign">签名并本地验签</button><button id="mine">查询已连接地址</button></div>
+<p id="verification" role="status"></p>
+</div>
+</section>
+<h2 style="margin-top:20px">按公开地址查询</h2>
 <form class="wallet" id="lookup">
 <input id="address" aria-label="钱包公开地址" placeholder="0x 开头的钱包公开地址" autocomplete="off" spellcheck="false">
 <button id="submit">查询持仓</button>
@@ -40,4 +52,5 @@
 </div>
 </main>
 <script type="module" src="/account.js"></script>
+<script type="module" src="/wallet.js"></script>
 </html>

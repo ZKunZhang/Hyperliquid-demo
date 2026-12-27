@@ -24,3 +24,6 @@ summary{cursor:pointer}#status{margin-top:14px}#status.error{color:#ff929a}foote
 .positions th{position:sticky;top:0;background:#101f26;padding:6px}
 .positions td{border-bottom:1px solid #20333b}
 #status{overflow-wrap:anywhere}
+#connection,#verification{overflow-wrap:anywhere;margin:10px 0}
+#providers:empty{display:none}
+#disconnect,#mine{background:#20333b;color:#edf6f5}
