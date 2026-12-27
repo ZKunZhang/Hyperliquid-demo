@@ -1,13 +1,19 @@
 # Hyperliquid 盘口实验室
 
-使用 Node.js 24，无需安装依赖。项目根目录运行 `npm start`，打开 http://127.0.0.1:5173 。按 Ctrl+C 停止。修改代码后重启服务并刷新页面。
+使用 Node.js 24，无需安装依赖。项目根目录运行 `npm start`，打开 http://127.0.0.1:5173 。按 Ctrl+C 停止。修改代码后重启服务并刷新页面。只读取公开主网行情，无需密钥，不涉及交易。
 
-## 跟着一次请求读代码
+## 第二阶段 · 观察实时推送
 
-1. 关闭自动刷新，在浏览器开发者工具 Network 面板点击「获取快照」。从 public/app.js 的 load() 开始看，浏览器发起 `GET /api/book?coin=BTC`。
-2. server.js 的 getBook() 将币种放进 `{"type":"l2Book","coin":"BTC"}`，向 Hyperliquid 主网公开的 [info 接口](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint) 发起 POST。只支持 BTC、ETH、SOL。无需钱包或 API Key，仍受[官方限流](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits)约束。
-3. 展开页面上的 JSON。拿 levels[0][0].px 和 levels[1][0].px 算平均值，对照中间价。中间价不是成交价。后端用 JavaScript Number，显示和计算精度适用于行情演示，不用于资金结算。
-4. 每次成功查询会把摘要存进 lab.sqlite 的 snapshots 表，按币种和快照时间去重，每币种保留最近 1000 条。浏览器再调用 `GET /api/history?coin=BTC` 读取最近 10 条。关掉页面后不会后台采集。
-5. 断网后点击获取快照，观察错误和旧数据提示。恢复网络后手动重试，重新勾选自动刷新。上游超时返回 504，其他上游失败返回 502。
+1. 选择 BTC、ETH 或 SOL，在浏览器开发者工具 Network 中打开 `/api/stream?coin=BTC&interval=1m`，查看 EventStream。浏览器通过 SSE 接收本地 Node.js 服务的单向推送，WebSocket 连接由后端建立。
+2. 在 stream.js 中找到 [WebSocket 订阅](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions)。每个页面连接订阅 l2Book 和 candle，同时通过 HTTP candleSnapshot 加载历史。服务按[心跳协议](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/timeouts-and-heartbeats)定期发送 ping。连续 35 秒未收到任何消息时关闭流，浏览器会尝试重连。盘口更新没有固定频率，请留意快照时间。
+3. 在 public/app.js 中查看 book、snapshot、candle 事件。public/chart.js 按开盘时间合并同一根 K 线，避免较早的历史响应覆盖成交笔数更多的实时数据。保留最近 80 根，窄屏展示其中一部分。
+4. 在 1 分钟、5 分钟、1 小时之间切换，移动指针查看开高低收。最新一根尚可能变化。成交价取自实际成交，盘口中间价是买一和卖一的均值，两者可能不同。
+5. 取消实时行情会冻结页面并关闭订阅。点击「暂停并获取快照」可单独查询一次盘口。重新勾选后恢复订阅。每个标签页会独立占用连接，注意[官方限流](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/rate-limits-and-user-limits)。
 
-运行 `npm test` 会启动独立服务并使用内存数据库，需联网查询一次真实 BTC 盘口。服务仅监听本机，无交易或签名功能。
+## 第一阶段 · 跟踪一次快照请求
+
+- public/app.js 的 load() 请求 `GET /api/book?coin=BTC`。server.js 将 `{"type":"l2Book","coin":"BTC"}` 提交到 [info 接口](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint)。上游超时返回 504，其他上游失败返回 502。
+- 展开 JSON，对照 levels[0][0].px 和 levels[1][0].px 手算中间价。后端使用 JavaScript Number，只适合行情演示。
+- 手动获取成功后写入 lab.sqlite 的 snapshots 表。实时模式每条连接按盘口时间间隔至少 3 秒采样一次。按币种和时间去重，每币种最多保留 1000 条。浏览器通过 `GET /api/history?coin=BTC` 查询最近 10 条，关闭页面后停止采集。
+
+运行 `npm test` 测试 K 线合并和本地接口。集成测试使用内存数据库，需联网查询真实 BTC 盘口及 ETH 推送，行情静默或网络受限时可能超时。

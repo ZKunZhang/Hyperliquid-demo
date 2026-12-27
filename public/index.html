@@ -24,9 +24,16 @@ summary{cursor:pointer}#status{margin-top:14px}#status.error{color:#ff929a}foote
 <header><b>◈ HYPERLIQUID</b><small>主网 · 只读行情</small></header>
 <nav><h1>永续合约盘口</h1><div class="line">
 <select id="coin" aria-label="合约"><option>BTC</option><option>ETH</option><option>SOL</option></select>
-<label><input id="auto" type="checkbox" checked> 每 3 秒刷新</label>
-<button id="refresh">获取快照</button></div></nav>
+<label><input id="auto" type="checkbox" checked> 实时行情</label>
+<button id="refresh">暂停并获取快照</button></div></nav>
 <p id="status" role="status"></p>
+<section style="margin-top:16px">
+<div class="line"><h2 id="chartTitle">成交价 K 线</h2>
+<select id="interval" aria-label="K 线周期"><option value="1m">1 分钟</option><option value="5m">5 分钟</option><option value="1h">1 小时</option></select></div>
+<p id="ohlc"></p>
+<canvas id="chart" style="width:100%;height:260px;display:block" aria-label="成交价蜡烛图"></canvas>
+<p id="note"></p>
+</section>
 <article>
 <section>
 <p>盘口中间价（美元）</p><strong id="mid">—</strong>
@@ -37,7 +44,7 @@ summary{cursor:pointer}#status{margin-top:14px}#status.error{color:#ff929a}foote
 <h2>浏览器 → 本地 Node.js</h2>
 <code id="local"></code>
 <h2 style="margin-top:12px">Node.js → Hyperliquid</h2>
-<code><b>POST</b> https://api.hyperliquid.xyz/info</code>
+<code id="upstream"></code>
 <pre id="request"></pre>
 <h2>读懂返回值</h2>
 <p>levels[0] 是买盘，levels[1] 是卖盘。两边的第一项都是最优报价。盘口表只展示最接近中间价的各五档。</p>
@@ -51,7 +58,7 @@ summary{cursor:pointer}#status{margin-top:14px}#status.error{color:#ff929a}foote
 <p id="historyStatus"></p>
 <div style="overflow:auto"><table style="min-width:420px"><thead><tr><th>本地时间</th><th>买一</th><th>卖一</th><th>中间价</th><th>价差</th></tr></thead><tbody id="history"></tbody></table></div>
 </section>
-<footer>试一试，关闭自动刷新，对照 JSON 手算中间价，再切换合约观察请求参数。 · <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint">官方文档 ↗</a></footer>
+<footer>试一试，关闭实时行情，对照 JSON 手算中间价，再切换合约观察请求参数。 · <a href="https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint">官方文档 ↗</a></footer>
 </main>
 <script type="module" src="app.js"></script>
 </html>

@@ -1,3 +1,4 @@
+import {stream} from './stream.js'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
@@ -19,7 +20,11 @@ async function getBook(coin) {
     body: JSON.stringify(request), signal: AbortSignal.timeout(8000)
   })
   if (!response.ok) throw new Error('Hyperliquid HTTP ' + response.status)
-  const data = await response.json()
+  return parseBook(await response.json(), coin)
+}
+
+function parseBook(data, coin) {
+  const request = {type: 'l2Book', coin}
   const valid = n => Number.isFinite(Number(n)) && Number(n) > 0
   if (data?.coin !== coin || !Number.isSafeInteger(data.time) ||
       !Array.isArray(data.levels) || data.levels.length !== 2 ||
@@ -34,8 +39,15 @@ async function getBook(coin) {
   return {request, data, bid, ask, mid, spread}
 }
 
+function persist(book) {
+  const {coin,time} = book.data
+  save.run(coin,time,book.bid,book.ask,book.mid,book.spread)
+  prune.run(coin,coin)
+}
+
 const files = new Map([
   ['/', ['text/html', readFileSync('public/index.html')]],
+  ['/chart.js', ['text/javascript', readFileSync('public/chart.js')]],
   ['/app.js', ['text/javascript', readFileSync('public/app.js')]]
 ])
 createServer(async (req, res) => {
@@ -51,10 +63,11 @@ createServer(async (req, res) => {
       res.writeHead(200, {'Content-Type': type + '; charset=utf-8'})
       return res.end(content)
     }
-    if (!['/api/book','/api/history'].includes(pathname)) return json(404, {error:'未知路径'})
+    if (!['/api/book','/api/history','/api/stream'].includes(pathname)) return json(404, {error:'未知路径'})
     const coin = searchParams.get('coin')
     if (!['BTC','ETH','SOL'].includes(coin)) return json(400, {error:'仅支持 BTC、ETH、SOL'})
     if (pathname === '/api/history') return json(200, recent.all(coin))
+    if (pathname === '/api/stream') return stream(res,coin,searchParams.get('interval'),parseBook,persist)
     let book
     try {
       book = await getBook(coin)
@@ -62,8 +75,7 @@ createServer(async (req, res) => {
       console.error(error)
       return json(error.name === 'TimeoutError' ? 504 : 502, {error:'无法取得有效盘口'})
     }
-    save.run(coin, book.data.time, book.bid, book.ask, book.mid, book.spread)
-    prune.run(coin, coin)
+    persist(book)
     json(200, book)
   } catch (error) {
     console.error(error)
