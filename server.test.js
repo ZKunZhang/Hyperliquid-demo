@@ -1,9 +1,10 @@
+import {validAccount} from './account.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 
-test('本地路由、真实 BTC 盘口、ETH 实时行情及 SQLite 记录', async t => {
+async function start(t) {
   const child = spawn(process.execPath, ['server.js'], {
     env: {...process.env, PORT:'0', DB_PATH:':memory:'},
     stdio:['ignore','pipe','inherit']
@@ -11,6 +12,32 @@ test('本地路由、真实 BTC 盘口、ETH 实时行情及 SQLite 记录', asy
   t.after(() => child.kill())
   const [line] = await once(child.stdout, 'data')
   const url = line.toString().trim()
+  return url
+}
+
+test('账户查询校验地址，区分真实响应和缺失数据', async t => {
+  const url = await start(t)
+  const get = user => fetch(url + '/api/account?user=' + user)
+  for (const user of ['', '0x123', '0x'+'g'.repeat(40), '0x'+'1'.repeat(64)]) {
+    assert.equal((await get(user)).status,400)
+  }
+  assert.equal((await fetch(url+'/api/account',{method:'POST'})).status,405)
+  const r = await get('0x010461c14e146ac35fe42271bdc1134ee31c703a')
+  assert.equal(r.status,200)
+  assert.equal(r.headers.get('cache-control'),'no-store')
+  const data = await r.json()
+  assert.ok(Array.isArray(data.assetPositions))
+  assert.ok(!validAccount({...data,assetPositions:null}))
+  assert.ok(!validAccount({...data,marginSummary:{}}))
+  assert.ok(!validAccount({...data,assetPositions:[{position:{coin:'BTC'}}]}))
+  for (const {position} of data.assetPositions) {
+    assert.ok(Number.isFinite(parseFloat(position.unrealizedPnl)))
+    assert.ok(position.liquidationPx === null || Number.isFinite(parseFloat(position.liquidationPx)))
+  }
+})
+
+test('本地路由、真实 BTC 盘口、ETH 实时行情及 SQLite 记录', async t => {
+  const url = await start(t)
   const get = path => fetch(url + path)
   assert.equal((await get('/api/book?coin=XYZ')).status, 400)
   assert.equal((await get('/api/stream?coin=BTC&interval=bad')).status,400)

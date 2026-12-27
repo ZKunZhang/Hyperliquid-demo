@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyperliquid · 钱包持仓</title>
+<link rel="stylesheet" href="/style.css">
+<main>
+<header><b>◈ HYPERLIQUID</b><a href="/">← 返回实时盘口</a><small>主网 · 只读查询</small></header>
+<h1>钱包持仓与盈亏</h1>
+<p>查询默认永续合约市场的当前快照。无需连接钱包，请勿输入私钥或助记词。</p>
+<form class="wallet" id="lookup">
+<input id="address" aria-label="钱包公开地址" placeholder="0x 开头的钱包公开地址" autocomplete="off" spellcheck="false">
+<button id="submit">查询持仓</button>
+<button id="example" type="button">试用示例地址</button>
+</form>
+<p id="status" role="status"></p>
+<div id="results" hidden>
+<div class="metrics">
+<section><p>合约账户价值（USD）</p><strong id="value"></strong></section>
+<section><p>已用保证金（USD）</p><strong id="used"></strong></section>
+<section><p>未实现盈亏合计（USD）</p><strong id="pnl"></strong></section>
+</div>
+<section>
+<h2 id="count"></h2>
+<p>不含现货及其他永续市场。统一账户或组合保证金模式下，合约账户价值不能代表整个钱包余额。</p>
+<div class="positions">
+<table id="positions">
+<thead><tr><th>合约</th><th>方向</th><th>持仓数量</th><th>杠杆</th><th>开仓均价</th><th>未实现盈亏（USD）</th><th>强平价</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+<p>数量按标的币计，价格以美元显示。强平价为 — 表示接口返回 null。再次查询可刷新快照。</p>
+</section>
+<section style="margin-top:18px">
+<details><summary>查看 Hyperliquid 请求与原始响应</summary>
+<code>POST https://api.hyperliquid.xyz/info</code>
+<pre id="request"></pre><pre id="raw"></pre>
+</details>
+</section>
+</div>
+</main>
+<script type="module" src="/account.js"></script>
+</html>

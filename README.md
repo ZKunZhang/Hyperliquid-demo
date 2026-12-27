@@ -2,6 +2,14 @@
 
 使用 Node.js 24，无需安装依赖。项目根目录运行 `npm start`，打开 http://127.0.0.1:5173 。按 Ctrl+C 停止。修改代码后重启服务并刷新页面。只读取公开主网行情，无需密钥，不涉及交易。
 
+## 第三阶段 · 查询钱包持仓和未实现盈亏
+
+打开 [钱包持仓](http://127.0.0.1:5173/account)，点击「试用示例地址」或输入自己的 EVM 公开地址。示例数据来自主网，持仓会变化。查询只需公开地址，不要输入私钥、助记词或交易所登录信息。
+
+1. public/account.js 请求本地 GET /api/account?user=0x… 。server.js 校验地址后，由 account.js 向 [Hyperliquid 永续账户接口](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/info-endpoint/perpetuals) 发送 clearinghouseState。地址会发给 Hyperliquid，账户数据不写入 SQLite。
+2. 展开原始响应，比较 assetPositions 中每个 position 的 szi（正多负空）、entryPx、leverage、unrealizedPnl 和 liquidationPx。接口返回 null 的强平价显示为 —。页面将非零持仓的未实现盈亏相加，不包含已实现盈亏。
+3. 查询仅覆盖该地址的默认永续市场，不聚合子账户、其他市场或现货。合约账户价值取自 marginSummary.accountValue，不能当作统一账户总资产。手动查询刷新，空仓不表示地址无资产。
+
 ## 第二阶段 · 观察实时推送
 
 1. 选择 BTC、ETH 或 SOL，在浏览器开发者工具 Network 中打开 `/api/stream?coin=BTC&interval=1m`，查看 EventStream。浏览器通过 SSE 接收本地 Node.js 服务的单向推送，WebSocket 连接由后端建立。
@@ -16,4 +24,4 @@
 - 展开 JSON，对照 levels[0][0].px 和 levels[1][0].px 手算中间价。后端使用 JavaScript Number，只适合行情演示。
 - 手动获取成功后写入 lab.sqlite 的 snapshots 表。实时模式每条连接按盘口时间间隔至少 3 秒采样一次。按币种和时间去重，每币种最多保留 1000 条。浏览器通过 `GET /api/history?coin=BTC` 查询最近 10 条，关闭页面后停止采集。
 
-运行 `npm test` 测试 K 线合并和本地接口。集成测试使用内存数据库，需联网查询真实 BTC 盘口及 ETH 推送，行情静默或网络受限时可能超时。
+运行 `npm test` 测试 K 线合并和本地接口。集成测试使用内存数据库，需联网查询真实账户、BTC 盘口及 ETH 推送，行情静默或网络受限时可能超时。

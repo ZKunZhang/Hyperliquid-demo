@@ -3,25 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hyperliquid · 盘口实验室</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#091216;color:#edf6f5;font:15px/1.6 system-ui,sans-serif}
-main{width:min(1060px,94%);margin:4vh auto}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{border-bottom:1px solid #25363c;padding-bottom:16px;margin-bottom:26px}
-b,a,small{color:#6de5cb}header b{letter-spacing:2px}small{font-size:13px}
-h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:17px}p,label,th,summary,footer{color:#9bafb8;font-weight:400;font-size:14px}
-button,select{font:inherit;color:inherit;background:#20333b;border:1px solid #354951;padding:7px 14px;border-radius:8px;cursor:pointer}
-button{background:#79ead2;color:#09211f;font-weight:600}button:disabled{opacity:.5}input{accent-color:#79ead2}
-article{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;margin:18px 0}
-section{background:#101f26;border:1px solid #24363d;border-radius:16px;padding:22px;min-width:0}
-strong{font:600 34px/1.5 monospace}table{width:100%;border-collapse:collapse;text-align:right;font:15px/2 monospace;margin-top:14px}
-th:first-child,td:first-child{text-align:left}td{padding:1px 6px}tr.bid td:first-child{color:#6de5cb}tr.ask td:first-child{color:#ff929a}
-#spread{background:#1b2e36;color:#c1d1d6;text-align:center;font:14px/2.6 system-ui}
-pre,code{font:14px/1.6 monospace;overflow-wrap:anywhere;white-space:pre-wrap}pre{background:#08151b;padding:14px;border-radius:9px;max-height:290px;overflow:auto}
-summary{cursor:pointer}#status{margin-top:14px}#status.error{color:#ff929a}footer{margin-bottom:20px}
-@media(max-width:760px){article{grid-template-columns:1fr}section{padding:14px}table{font-size:13px}}
-</style>
+<link rel="stylesheet" href="/style.css">
 <main>
-<header><b>◈ HYPERLIQUID</b><small>主网 · 只读行情</small></header>
+<header><b>◈ HYPERLIQUID</b><a href="/account">查询钱包持仓 →</a><small>主网 · 只读行情</small></header>
 <nav><h1>永续合约盘口</h1><div class="line">
 <select id="coin" aria-label="合约"><option>BTC</option><option>ETH</option><option>SOL</option></select>
 <label><input id="auto" type="checkbox" checked> 实时行情</label>

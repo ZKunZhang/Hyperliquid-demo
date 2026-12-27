@@ -1,3 +1,4 @@
+import {getAccount} from './account.js'
 import {stream} from './stream.js'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
@@ -46,6 +47,9 @@ function persist(book) {
 }
 
 const files = new Map([
+  ['/account', ['text/html', readFileSync('public/account.html')]],
+  ['/account.js', ['text/javascript', readFileSync('public/account.js')]],
+  ['/style.css', ['text/css', readFileSync('public/style.css')]],
   ['/', ['text/html', readFileSync('public/index.html')]],
   ['/chart.js', ['text/javascript', readFileSync('public/chart.js')]],
   ['/app.js', ['text/javascript', readFileSync('public/app.js')]]
@@ -62,6 +66,18 @@ createServer(async (req, res) => {
       const [type, content] = files.get(pathname)
       res.writeHead(200, {'Content-Type': type + '; charset=utf-8'})
       return res.end(content)
+    }
+    if (pathname === '/api/account') {
+      const user = searchParams.get('user')
+      if (!/^0x[0-9a-fA-F]{40}$/.test(user)) return json(400, {error:'请输入 0x 开头的 42 位钱包地址'})
+      try {
+        const data = await getAccount(user)
+        return json(200, data)
+      } catch (error) {
+        if (error.name === 'TimeoutError') return json(504, {error:'账户查询超时，请重试'})
+        if (error.status === 429) return json(429, {error:'请求过于频繁，请稍后重试'})
+        return json(502, {error:'未能取得有效的账户数据，请稍后重试'})
+      }
     }
     if (!['/api/book','/api/history','/api/stream'].includes(pathname)) return json(404, {error:'未知路径'})
     const coin = searchParams.get('coin')
