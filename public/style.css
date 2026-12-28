@@ -27,3 +27,13 @@ summary{cursor:pointer}#status{margin-top:14px}#status.error{color:#ff929a}foote
 #connection,#verification{overflow-wrap:anywhere;margin:10px 0}
 #providers:empty{display:none}
 #disconnect,#mine{background:#20333b;color:#edf6f5}
+.trade section,.trade .line,.trade label{margin:14px 0}
+.trade article section,.trade article{margin:0}
+.trade label{display:block}
+.trade input,.trade label select{display:block;width:100%;padding:10px;color:inherit;background:#08151b;border:1px solid #42606a;border-radius:8px;margin-top:5px;font-size:16px}
+.trade p,.trade #orders{overflow-wrap:anywhere;margin:8px 0}
+.trade small,.trade #result{color:#ffd38c}
+#sell{background:#ff929a}
+#review{width:min(550px,94vw);color:inherit;background:#101f26;border:1px solid #42606a;border-radius:14px}
+#review::backdrop{background:#000a}
+#back{color:inherit;background:#20333b}

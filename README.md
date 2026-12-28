@@ -1,6 +1,18 @@
 # Hyperliquid 盘口实验室
 
-使用 Node.js 24。首次在项目根目录运行 `npm ci`，再运行 `npm start`，打开 http://127.0.0.1:5173 。按 Ctrl+C 停止。修改代码后重启服务并刷新页面。只读取公开主网行情，无需密钥，不涉及交易。
+使用 Node.js 24。首次在项目根目录运行 `npm ci`，再运行 `npm start`，打开 http://127.0.0.1:5173 。按 Ctrl+C 停止。修改代码后重启服务并刷新页面。主网只读。交易练习页仅向 Hyperliquid 测试网发送指令。
+
+## 第五阶段 · 测试网交易
+
+打开 [测试网交易](http://127.0.0.1:5173/trade)。页面仅访问 api.hyperliquid-testnet.xyz，主网持仓查询仍在 /account。练习需使用普通 EVM 钱包账户。交易需要测试网保证金，[官方水龙头及资格说明](https://hyperliquid.gitbook.io/hyperliquid-docs/onboarding/testnet-faucet)。无资金也能查看行情和订单预览，或运行下面的拦截测试。
+
+1. 选择 BTC、ETH 或 SOL。public/trade.js 读取 meta、l2Book，连接钱包后还会查询 clearinghouseState、openOrders 和 activeAssetData。资产编号取自当前测试网 universe 的下标。数据为快照，操作前请刷新。
+2. 设置保证金模式与杠杆需单独确认。普通限价单采用 GTC，买入或卖出可能先抵消已有反向仓位。开仓名义价值至少 10 USD，精度参考[官方规则](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/tick-and-lot-size)。当前合约的挂单可按订单编号撤销。
+3. 平仓时自行填写可接受的价格边界。页面按快照数量发出反向 reduce-only IOC 限价单，可能只成交部分或完全不成交，未成交部分会取消。查看回执和刷新后的剩余仓位。
+4. 确认框展示实际 action、nonce、两分钟提交有效期和 connectionId。有效期只限制签名指令的提交时间，已挂出的 GTC 不会自动过期。浏览器用 @nktkas/hyperliquid 生成 L1 签名请求，使用 ethers 本地验签，再向测试网 [exchange](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint) 提交。钱包可能只显示 Exchange / Agent、source b 与哈希，核对一致再确认。签名域 chainId 1337 固定，某些钱包可能拒签，页面不会自动切换网络。
+5. 切换账户或断开会放弃尚未提交的指令。已发出的指令无法通过断开撤回。若结果未知，先核查挂单、成交历史和仓位，避免重复下单。
+
+执行 `npx playwright install chromium --only-shell` 后运行 `npm run test:trade`。浏览器测试使用临时签名钱包，查询真实测试网数据，模拟已有仓位及挂单，拦截所有交易写入并模拟回执。该测试不证明真实扩展可签名或测试网已接受交易。`npm test` 另含[官方 Python SDK 测试向量](https://github.com/hyperliquid-dex/hyperliquid-python-sdk/blob/master/tests/signing_test.py)与订单参数校验。
 
 ## 第四阶段 · 连接扩展钱包，练习消息签名
 

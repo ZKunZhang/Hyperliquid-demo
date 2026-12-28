@@ -1,3 +1,4 @@
+import {buildSync} from 'esbuild'
 import {getAccount} from './account.js'
 import {stream} from './stream.js'
 import {createServer} from 'node:http'
@@ -46,7 +47,14 @@ function persist(book) {
   prune.run(coin,coin)
 }
 
+const trade = buildSync({
+  entryPoints:['public/trade.js'], bundle:true, format:'esm', write:false,
+  external:['./ethers.js']
+}).outputFiles[0].contents
 const files = new Map([
+  ['/trade', ['text/html', readFileSync('public/trade.html')]],
+  ['/trade.js', ['text/javascript', trade]],
+  ['/providers.js', ['text/javascript', readFileSync('public/providers.js')]],
   ['/account', ['text/html', readFileSync('public/account.html')]],
   ['/ethers.js', ['text/javascript', readFileSync('node_modules/ethers/dist/ethers.min.js')]],
   ['/wallet.js', ['text/javascript', readFileSync('public/wallet.js')]],
@@ -65,6 +73,9 @@ createServer(async (req, res) => {
     const {pathname, searchParams} = new URL(req.url, 'http://localhost')
     if (req.method !== 'GET') return json(405, {error:'仅支持 GET'})
     if (files.has(pathname)) {
+      if (pathname === '/trade') {
+        res.setHeader('Content-Security-Policy', "default-src 'self'; connect-src https://api.hyperliquid-testnet.xyz; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+      }
       const [type, content] = files.get(pathname)
       res.writeHead(200, {'Content-Type': type + '; charset=utf-8'})
       return res.end(content)

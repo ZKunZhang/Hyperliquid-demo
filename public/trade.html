@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyperliquid · 测试网交易</title>
+<link rel="stylesheet" href="/style.css">
+<main class="trade">
+<header><b>◈ HYPERLIQUID</b><a href="/">← 主网行情</a><small>TESTNET · 仅测试网</small></header>
+<h1>永续合约交易练习</h1>
+<p>使用 Hyperliquid 测试网账户。钱包签名会提交真实测试网指令。请勿向此页面输入密钥。</p>
+<section>
+<div class="line"><h2>浏览器钱包</h2><button id="disconnect" hidden>断开本页连接</button></div>
+<div class="wallet" id="providers"></div>
+<p id="connection">未检测到钱包，请使用安装了 OKX Wallet 或 MetaMask 的浏览器。</p>
+</section>
+<div class="line">
+<select id="coin" aria-label="合约"><option>BTC</option><option>ETH</option><option>SOL</option></select>
+<button id="refresh">刷新测试网数据</button>
+</div>
+<p id="status" role="status"></p>
+<article>
+<section>
+<h2>限价买卖 · GTC</h2>
+<p id="quote"></p>
+<p id="rules"></p>
+<label>限价（USD）<input id="price" inputmode="decimal" placeholder="输入价格"></label>
+<label>数量（标的币）<input id="size" inputmode="decimal" placeholder="输入数量"></label>
+<div class="line"><button id="buy" disabled>买入 / 做多</button><button id="sell" disabled>卖出 / 做空</button></div>
+<p>未成交部分会挂单。若已有反向持仓，可能先减仓，再反向开仓。</p>
+</section>
+<section>
+<h2>账户与杠杆</h2>
+<p id="balance">连接后查询</p>
+<p id="current"></p>
+<label>保证金模式<select id="mode"><option value="cross">全仓</option><option value="isolated">逐仓</option></select></label>
+<label>杠杆倍数<input id="leverage" inputmode="numeric"></label>
+<button id="apply" disabled>设置杠杆</button>
+<p>单独提交设置。买卖使用交易所当前生效的杠杆。</p>
+</section>
+</article>
+<section>
+<h2>当前合约持仓</h2>
+<p id="position">—</p>
+<label>平仓限价（USD）<input id="exitPrice" inputmode="decimal" placeholder="平多填最低卖价，平空填最高买价"></label>
+<button id="closePosition" disabled>尝试全部平仓 · IOC</button>
+<p>只减仓，未成交部分立即取消。请核对实际成交量和剩余仓位。</p>
+</section>
+<section><h2>当前合约挂单</h2><div id="orders">—</div></section>
+<section><h2>操作结果</h2><p id="result" role="status">尚未提交</p><pre id="receipt" hidden></pre></section>
+<dialog id="review">
+<h2>确认测试网指令</h2>
+<p id="summary"></p>
+<pre id="payload"></pre>
+<p>核对钱包中的 Exchange、Agent、source = b 和 connectionId。签名后会立即发送到测试网。</p>
+<div class="line"><button id="back">取消</button><button id="confirm">继续到钱包签名</button></div>
+</dialog>
+</main>
+<script type="module" src="/trade.js"></script>
+</html>
