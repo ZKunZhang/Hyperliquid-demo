@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hyperliquid · 模拟跟单</title>
+<link rel="stylesheet" href="/style.css">
+<main class="copy">
+<header><b>◈ HYPERLIQUID</b><a href="/">← 实时盘口</a><small>主网公开数据 · 本地模拟</small></header>
+<h1>模拟跟单</h1>
+<p>跟踪 BTC、ETH、SOL 永续成交。无需连接钱包，不发单。先试试示例地址的历史回放。</p>
+<section>
+<div class="wallet">
+<input id="user" placeholder="0x 开头的公开地址" aria-label="来源钱包地址" spellcheck="false" autocomplete="off">
+<button id="example">填入示例地址</button>
+</div>
+<div class="line">
+<label>开仓比例（%）<input type="number" id="ratio" value="10" min="0.01" max="100" step="0.01"></label>
+<label>每币开仓后名义上限（USD）<input type="number" id="limit" min="0.01" step="0.01" value="500"></label>
+</div>
+<div class="line">
+<button id="replay">回放最近成交</button>
+<button id="live">从现在开始监听</button>
+<button id="stop" disabled>停止监听</button>
+</div>
+<p>回放从最近 2,000 笔中筛选以上三种合约。监听每 10 秒检查新成交。两种模式都从空仓开始，成功启动会替换本页上次记录。</p>
+<p id="status" role="status">等待开始</p>
+</section>
+<div id="report" hidden>
+<div class="line"><h2 id="title"></h2><button id="clear">清除本页记录</button></div>
+<p id="description"></p>
+<div class="metrics">
+<section><p>来源成交数</p><strong id="count"></strong></section>
+<section><p>已实现盈亏（USD）</p><strong id="realized"></strong></section>
+<section><p>浮动盈亏（USD）</p><strong id="floating"></strong></section>
+</div>
+<section>
+<h2>模拟持仓</h2>
+<p id="empty">暂无模拟仓位</p>
+<div class="positions"><table id="holdings">
+<thead><tr><th>合约</th><th>方向</th><th>数量</th><th>开仓均价</th><th>当前中间价</th><th>浮动盈亏</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+</section>
+<section>
+<h2>跟单记录 · 最近 100 笔</h2>
+<p>数量正数为买，负数为卖。模拟数量为零表示未跟随。</p>
+<div class="positions"><table>
+<thead><tr><th>时间</th><th>合约</th><th>成交价</th><th>来源数量</th><th>模拟数量</th><th>已实现盈亏</th><th>执行说明</th></tr></thead>
+<tbody id="logs"></tbody></table></div>
+</section>
+</div>
+<footer>模拟使用来源成交价，按来源减仓比例平仓。限额仅约束开仓，价格波动可能让仓位超限。忽略手续费、滑点、资金费率、保证金和强平。数据仅在当前标签页会话内保存，刷新会停止监听。</footer>
+</main>
+<script type="module" src="/copy.js"></script>
+</html>

@@ -37,3 +37,10 @@ summary{cursor:pointer}#status{margin-top:14px}#status.error{color:#ff929a}foote
 #review{width:min(550px,94vw);color:inherit;background:#101f26;border:1px solid #42606a;border-radius:14px}
 #review::backdrop{background:#000a}
 #back{color:inherit;background:#20333b}
+.copy section,.copy .line{margin:16px 0}
+.copy .metrics section{margin:0}
+.copy .line label{flex:1 1 230px}
+.copy input[type=number]{display:block;width:100%;background:#08151b;color:#edf6f5;border:1px solid #42606a;border-radius:8px;padding:10px;font:16px monospace}
+.copy #stop,.copy #clear{background:#20333b;color:#edf6f5}
+.copy #description{overflow-wrap:anywhere}
+.copy .positions{max-height:430px}

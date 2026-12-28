@@ -1,3 +1,4 @@
+import {feed} from './copy-feed.js'
 import {buildSync} from 'esbuild'
 import {getAccount} from './account.js'
 import {stream} from './stream.js'
@@ -52,6 +53,9 @@ const trade = buildSync({
   external:['./ethers.js']
 }).outputFiles[0].contents
 const files = new Map([
+  ['/copy', ['text/html',readFileSync('public/copy.html')]],
+  ['/copy.js', ['text/javascript',readFileSync('public/copy.js')]],
+  ['/simulator.js', ['text/javascript',readFileSync('public/simulator.js')]],
   ['/trade', ['text/html', readFileSync('public/trade.html')]],
   ['/trade.js', ['text/javascript', trade]],
   ['/providers.js', ['text/javascript', readFileSync('public/providers.js')]],
@@ -73,12 +77,26 @@ createServer(async (req, res) => {
     const {pathname, searchParams} = new URL(req.url, 'http://localhost')
     if (req.method !== 'GET') return json(405, {error:'仅支持 GET'})
     if (files.has(pathname)) {
+      if (pathname === '/copy') {
+        res.setHeader('Content-Security-Policy', "default-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+      }
       if (pathname === '/trade') {
         res.setHeader('Content-Security-Policy', "default-src 'self'; connect-src https://api.hyperliquid-testnet.xyz; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
       }
       const [type, content] = files.get(pathname)
       res.writeHead(200, {'Content-Type': type + '; charset=utf-8'})
       return res.end(content)
+    }
+    if (pathname === '/api/copy') {
+      const user = searchParams.get('user')
+      const after = searchParams.get('after')
+      if (!/^0x[0-9a-fA-F]{40}$/.test(user)) return json(400,{error:'钱包地址格式无效'})
+      try {
+        return json(200,await feed(user,after))
+      } catch (error) {
+        if (error.status===429) return json(429,{error:'请求过于频繁，请稍后重试'})
+        return json(error.name==='TimeoutError'?504:502,{error:'行情或成交读取失败'})
+      }
     }
     if (pathname === '/api/account') {
       const user = searchParams.get('user')

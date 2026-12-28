@@ -9,7 +9,8 @@
     "start": "node server.js",
     "test": "node --test",
     "test:wallet": "node checks/wallet.js",
-    "test:trade": "node checks/trade.js"
+    "test:trade": "node checks/trade.js",
+    "test:copy": "node checks/copy.js"
   },
   "dependencies": {
     "@nktkas/hyperliquid": "0.33.3",
